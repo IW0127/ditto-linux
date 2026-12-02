@@ -43,9 +43,9 @@ class Settings:
     max_clip_bytes: int = 50 * 1024 * 1024
     save_images: bool = True
     save_html: bool = True
-    auto_paste: bool = True         # simulate Ctrl+V into the previous window after choosing a clip
+    auto_paste: bool = True         # send the paste keystroke to the previous window after choosing a clip
     paste_tool: str = "auto"        # auto | wtype | xdotool | ydotool | none
-    paste_shortcut: str = "ctrl+v"  # ctrl+v | ctrl+shift+v (terminals) | shift+insert
+    paste_shortcut: str = "shift+insert"  # shift+insert (apps and terminals) | ctrl+v | ctrl+shift+v
     paste_delay_ms: int = 250       # wait for focus to return to the target window
     hide_on_focus_loss: bool = True # Ditto hides Quick Paste when it loses focus (Ctrl+Space toggles)
     move_duplicate_to_top: bool = True

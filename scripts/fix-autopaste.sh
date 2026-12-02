@@ -81,4 +81,4 @@ ditto-linux doctor 2>/dev/null | sed -n '/^auto-paste:/,/^shortcut:/p' | sed '$d
 echo
 say "Done. Try it: press Ctrl+\` in a text editor and choose a clip with Enter."
 say "Or run:  ditto-linux paste-test"
-say "Pasting into a terminal? Set the paste keystroke to ctrl+shift+v in Ditto's Options."
+say "Pasting into a terminal? Set the paste keystroke to shift+insert in Ditto's Options."

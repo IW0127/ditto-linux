@@ -24,12 +24,12 @@ log = logging.getLogger(__name__)
 _EV = {"ctrl": 29, "shift": 42, "alt": 56, "v": 47, "insert": 110}
 _RELEASE_MODIFIERS = ["42:0", "54:0", "29:0", "97:0", "56:0", "100:0", "125:0", "126:0"]
 
-PASTE_SHORTCUTS = ("ctrl+v", "ctrl+shift+v", "shift+insert")
+PASTE_SHORTCUTS = ("shift+insert", "ctrl+v", "ctrl+shift+v")
 
 
 def _keys(shortcut: str) -> list[str]:
     keys = [k.strip() for k in shortcut.lower().split("+") if k.strip()]
-    return keys if keys and all(k in _EV for k in keys) else ["ctrl", "v"]
+    return keys if keys and all(k in _EV for k in keys) else ["shift", "insert"]
 
 
 def _ydotool_args(shortcut: str) -> list[str]:
@@ -114,7 +114,7 @@ class Paster:
         if session == "x11" and "xdotool" not in tools:
             out.append((True, "tip: on X11 'sudo apt install xdotool' works without extra permissions"))
         out.append((True, f"paste keystroke: {self.settings.paste_shortcut} "
-                          "(terminals need ctrl+shift+v: change it in Options)"))
+                          "(shift+insert works in apps and terminals, ctrl+v does not paste in terminals)"))
         return out
 
     def start(self) -> None:

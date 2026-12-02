@@ -8,8 +8,8 @@ from unittest import mock
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_LOGGING_RULES", "*.warning=false")
 
-from PyQt6.QtCore import Qt  # noqa: E402
-from PyQt6.QtGui import QColor, QImage  # noqa: E402
+from PyQt6.QtCore import QMimeData, Qt  # noqa: E402
+from PyQt6.QtGui import QClipboard, QColor, QImage  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox  # noqa: E402
 
@@ -409,7 +409,33 @@ class HotkeyCycleTests(QuickPasteTests.__base__):
         self.assertEqual(self.pasted, [])
 
 
+class UnencodableImageTests(unittest.TestCase):
+    def test_image_that_cannot_be_encoded_is_left_out(self):
+        from ditto_linux.clipboard import mime_to_formats
+        image = QImage(4, 4, QImage.Format.Format_RGB32)
+        image.fill(QColor("red"))
+        md = QMimeData()
+        md.setImageData(image)
+        with mock.patch.object(QImage, "save", return_value=False), self.assertLogs("ditto_linux.clipboard"):
+            self.assertEqual(mime_to_formats(md, Settings()), {})  # nothing to save, not an empty value
+            md.setText("caption")
+            self.assertEqual(mime_to_formats(md, Settings()), {"text/plain": b"caption"})
+
+
 class PasteKeystrokeTests(unittest.TestCase):
+    def test_shift_insert_also_fills_the_primary_selection(self):
+        from ditto_linux.clipboard import ClipboardMonitor
+        with tempfile.TemporaryDirectory() as tmp:
+            store = ClipStore(Path(tmp) / "Ditto.db")
+            for shortcut, both in (("shift+insert", True), ("ctrl+v", False)):
+                monitor = ClipboardMonitor(store, Settings(paste_shortcut=shortcut), owner_lookup=lambda: None)
+                with mock.patch.object(monitor, "clipboard") as cb:
+                    cb.supportsSelection.return_value = True
+                    self.assertTrue(monitor.set_clip(store.add_text("hello")[0]))
+                modes = [c.args[1] for c in cb.setMimeData.call_args_list]
+                self.assertEqual(modes, [QClipboard.Mode.Clipboard] + [QClipboard.Mode.Selection] * both)
+            store.close()
+
     def test_tool_arguments(self):
         from ditto_linux import paste
         self.assertEqual(paste._ydotool_args("ctrl+v")[-4:], ["29:1", "47:1", "47:0", "29:0"])
@@ -417,7 +443,7 @@ class PasteKeystrokeTests(unittest.TestCase):
         self.assertEqual(paste._wtype_args("ctrl+v"), ["-M", "ctrl", "v", "-m", "ctrl"])
         self.assertEqual(paste._wtype_args("shift+insert"), ["-M", "shift", "-k", "Insert", "-m", "shift"])
         self.assertEqual(paste._xdotool_args("ctrl+shift+v"), ["key", "--clearmodifiers", "ctrl+shift+v"])
-        self.assertEqual(paste._ydotool_args("bogus")[-4:], ["29:1", "47:1", "47:0", "29:0"])
+        self.assertEqual(paste._ydotool_args("bogus")[-4:], ["42:1", "110:1", "110:0", "42:0"])
 
     def test_none_and_fallback(self):
         from ditto_linux.paste import Paster

@@ -31,7 +31,7 @@ class SettingsDialog(QDialog):
         self.tool.addItems(["auto", "xdotool", "wtype", "ydotool", "none"])
         self.tool.setCurrentText(settings.paste_tool)
         self.shortcut = QComboBox()
-        self.shortcut.addItems(["ctrl+v", "ctrl+shift+v", "shift+insert"])
+        self.shortcut.addItems(["shift+insert", "ctrl+v", "ctrl+shift+v"])
         self.shortcut.setCurrentText(settings.paste_shortcut)
         self.delay = QSpinBox(minimum=0, maximum=3000, value=settings.paste_delay_ms, suffix=" ms")
         self.hide_focus = QCheckBox("Hide the Quick Paste window when it loses focus",

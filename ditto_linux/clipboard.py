@@ -40,9 +40,12 @@ def mime_to_formats(md: QMimeData, settings: Settings) -> dict[str, bytes]:
             ba = QByteArray()
             buf = QBuffer(ba)
             buf.open(QIODevice.OpenModeFlag.WriteOnly)
-            img.save(buf, "PNG")
+            saved = img.save(buf, "PNG")
             buf.close()
-            out[fmt.PNG] = bytes(ba)
+            if saved and not ba.isEmpty():
+                out[fmt.PNG] = bytes(ba)
+            else:
+                log.warning("could not encode the %dx%d clipboard image as PNG", img.width(), img.height())
     total = sum(len(v) for v in out.values())
     if total > settings.max_clip_bytes:
         log.info("skipping clip of %d bytes (limit %d)", total, settings.max_clip_bytes)
@@ -148,15 +151,23 @@ class ClipboardMonitor(QObject):
     def set_formats(self, formats: dict[str, bytes], plain_text: bool = False) -> None:
         """Put arbitrary data on the clipboard without recording it as a new clip."""
         self._own = (time.monotonic(), formats)
-        self.clipboard.setMimeData(formats_to_mime(formats, plain_text), QClipboard.Mode.Clipboard)
+        self._write(formats, plain_text)
 
     def set_clip(self, clip_id: int, plain_text: bool = False) -> bool:
         formats = self.store.get_formats(clip_id)
         if not formats:
             return False
         self._own = (time.monotonic(), formats)
-        self.clipboard.setMimeData(formats_to_mime(formats, plain_text), QClipboard.Mode.Clipboard)
+        self._write(formats, plain_text)
         return True
+
+    def _write(self, formats: dict[str, bytes], plain_text: bool) -> None:
+        modes = [QClipboard.Mode.Clipboard]
+        # many terminals paste the primary (middle-click) selection on Shift+Insert, so fill both
+        if self.settings.paste_shortcut == "shift+insert" and self.clipboard.supportsSelection():
+            modes.append(QClipboard.Mode.Selection)
+        for mode in modes:  # Qt takes ownership of the QMimeData: one object per selection
+            self.clipboard.setMimeData(formats_to_mime(formats, plain_text), mode)
 
     def _is_own(self, captured: dict[str, bytes]) -> bool:
         own = self._own[1]

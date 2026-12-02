@@ -120,8 +120,9 @@ The right-click menu also has **Pin**, **Pin with Title**, **Hide Content**, **M
 Choosing a clip puts it on the clipboard, hides the window and sends the paste keystroke to the window
 you were in, just like Ditto. It uses `wtype` (wlroots), `ydotool` (any session, including GNOME/KDE Wayland) or
 `xdotool` (X11), whichever works first. For `ydotool`, Ditto starts its own private `ydotoold` helper and stops it
-on exit; this needs read/write access to `/dev/uinput` (usually the `input` group). The keystroke (`ctrl+v`,
-`ctrl+shift+v` for terminals, `shift+insert`) and the delay are set in Options.
+on exit; this needs read/write access to `/dev/uinput` (usually the `input` group). The keystroke and the delay
+are set in Options. The default, `shift+insert`, pastes in terminals as well as in normal apps (Ditto then also puts
+the clip on the primary selection, which many terminals use for it); `ctrl+v` and `ctrl+shift+v` are the alternatives.
 
 ### Auto-paste not working?
 
@@ -133,7 +134,8 @@ curl -fsSL https://raw.githubusercontent.com/IW0127/ditto-linux/main/scripts/fix
 
 It updates Ditto, installs `ydotool` (plus `xdotool` on X11), loads the `uinput` module and adds a udev rule
 (`TAG+="uaccess"`) that lets the logged-in desktop user use `/dev/uinput`, then restarts Ditto. Check with
-`ditto-linux paste-test`. For terminals set the paste keystroke to `ctrl+shift+v` in Options. If auto-paste
+`ditto-linux paste-test`. If nothing is
+pasted in a terminal, set the paste keystroke to `shift+insert` in Options (`ctrl+v` does not paste there). If auto-paste
 fails, Ditto now says so in a notification; the clip is still on the clipboard, so Ctrl+V works.
 
 ### Command line
